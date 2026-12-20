@@ -1,0 +1,21 @@
+390625 reference cases passed
+source_contracts UNSAT
+missing_return_or_overflow UNSAT
+admission UNSAT
+commit UNSAT
+rejection UNSAT
+finality UNSAT
+replay UNSAT
+history_step UNSAT
+monotone UNSAT
+source_equals_mir UNSAT
+Demo replay passed
+Detected admission stream == 0 || => [removed]
+Detected admission source != stream || => [removed]
+Detected finality sealed != 0 || => [removed]
+Detected admission finish > 1 => finish > 2
+Detected replay seq > last => seq >= last
+Detected missing_return_or_overflow reading >= total => reading <= total
+Detected history_step reading - total => reading
+Detected commit reading, finish, => reading, 0,
+Detected rejection last, total, sealed, => last, total, 0,
