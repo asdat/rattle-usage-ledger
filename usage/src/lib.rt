@@ -1,0 +1,26 @@
+// A cumulative stream of usage units. An accepted final report seals the stream.
+#[total]
+pub fn step(
+    stream: u64, last: u64, total: u64, sealed: u64,
+    source: u64, seq: u64, reading: u64, finish: u64,
+) -> (u64, u64, u64, u64, u64)
+    ensures { result.4 ≤ 1 }
+    ensures monotone { (last ≤ result.0) × (total ≤ result.1) }
+    ensures delta { total + result.3 ≡ result.1 }
+    ensures identity { result.4 ≡ 1 → (0 < stream) × (source ≡ stream) }
+    ensures fresh { result.4 ≡ 1 → (last < seq) × (result.0 ≡ seq) }
+    ensures commit { result.4 ≡ 1 → (result.1 ≡ reading) × (result.2 ≡ finish) × (finish ≤ 1) }
+    ensures atomic { result.4 ≡ 0 → (result.0 ≡ last) × (result.1 ≡ total) × (result.2 ≡ sealed) × (result.3 ≡ 0) }
+    ensures finality { 0 < sealed → result.4 ≡ 0 }
+    ensures replay { seq ≤ last → result.4 ≡ 0 }
+    ensures complete { 0 < stream → source ≡ stream → sealed ≡ 0 → last < seq → total ≤ reading → finish ≤ 1 → result.4 ≡ 1 }
+{
+    let reject = (last, total, sealed, 0, 0);
+    if stream == 0 || source != stream || sealed != 0 || finish > 1 {
+        return reject;
+    }
+    if seq > last && reading >= total {
+        return (seq, reading, finish, reading - total, 1);
+    }
+    reject
+}
